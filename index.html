@@ -1,0 +1,1625 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kim Milyoner Olmak İster?</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Arial', sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 50%, #7e22ce 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            padding: 10px;
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            width: 100%;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 15px;
+            animation: fadeInDown 1s ease-out;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            margin-bottom: 10px;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5), 0 0 10px rgba(255, 215, 0, 0.5); }
+            to { text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5), 0 0 20px rgba(255, 215, 0, 0.8); }
+        }
+
+        @keyframes fadeInDown {
+            from { opacity: 0; transform: translateY(-30px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .player-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: rgba(255, 255, 255, 0.2);
+            padding: 8px 15px;
+            border-radius: 10px;
+        }
+
+        .player-info .player-avatar {
+            font-size: 1.8em;
+        }
+
+        .player-info .player-name {
+            font-weight: bold;
+        }
+
+        .current-prize {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #1e3c72;
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+            animation: prizeGlow 2s ease-in-out infinite;
+        }
+
+        @keyframes prizeGlow {
+            0%, 100% { box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4); }
+            50% { box-shadow: 0 8px 25px rgba(255, 215, 0, 0.8); }
+        }
+
+        .question-number {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 1.1em;
+        }
+
+        .timer-container {
+            background: linear-gradient(135deg, #ff6b6b 0%, #ee5a6f 100%);
+            padding: 12px 25px;
+            border-radius: 10px;
+            font-size: 1.2em;
+            font-weight: bold;
+            box-shadow: 0 4px 15px rgba(255, 107, 107, 0.4);
+            display: none;
+        }
+
+        .timer-container.active {
+            display: block;
+            animation: timerPulse 1s ease-in-out infinite;
+        }
+
+        .timer-container.warning {
+            animation: timerWarning 0.5s ease-in-out infinite;
+        }
+
+        @keyframes timerPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        @keyframes timerWarning {
+            0%, 100% { background: linear-gradient(135deg, #ff0000 0%, #cc0000 100%); }
+            50% { background: linear-gradient(135deg, #ff3333 0%, #ff0000 100%); }
+        }
+
+        .lifelines {
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .lifeline-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.95em;
+            transition: all 0.3s;
+        }
+
+        .lifeline-btn:hover:not(:disabled) {
+            background: rgba(255, 255, 255, 0.4);
+            transform: translateY(-2px) scale(1.05);
+        }
+
+        .lifeline-btn:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .characters-container {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 15px;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .character {
+            display: flex;
+            gap: 15px;
+            align-items: flex-start;
+            flex: 1;
+            min-width: 280px;
+        }
+
+        .avatar {
+            flex-shrink: 0;
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3em;
+            box-shadow: 0 4px 20px rgba(255, 215, 0, 0.5);
+            animation: avatarBounce 2s ease-in-out infinite;
+        }
+
+        .avatar.contestant {
+            background: linear-gradient(135deg, #ff6b9d 0%, #ff8fab 100%);
+            box-shadow: 0 4px 20px rgba(255, 107, 157, 0.5);
+        }
+
+        @keyframes avatarBounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-8px); }
+        }
+
+        .speech {
+            flex: 1;
+            background: rgba(255, 255, 255, 0.15);
+            padding: 15px;
+            border-radius: 15px;
+            position: relative;
+            backdrop-filter: blur(10px);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .speech h3 {
+            color: #ffd700;
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+
+        .speech p {
+            font-size: 1em;
+            line-height: 1.4;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .emoji-panel {
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 10px;
+            display: flex;
+            gap: 8px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+
+        .emoji-btn {
+            background: rgba(255, 255, 255, 0.2);
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            width: 45px;
+            height: 45px;
+            font-size: 1.5em;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .emoji-btn:hover {
+            background: rgba(255, 255, 255, 0.4);
+            transform: scale(1.2) rotate(10deg);
+        }
+
+        .emoji-btn:active {
+            transform: scale(0.9);
+        }
+
+        .question-container {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            border: 2px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .loading-question {
+            text-align: center;
+            font-size: 1.3em;
+            animation: loadingPulse 1.5s ease-in-out infinite;
+        }
+
+        @keyframes loadingPulse {
+            0%, 100% { opacity: 0.5; transform: scale(1); }
+            50% { opacity: 1; transform: scale(1.1); }
+        }
+
+        .question {
+            font-size: 1.3em;
+            text-align: center;
+            margin-bottom: 25px;
+            line-height: 1.5;
+            animation: slideIn 0.5s ease-out;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(-30px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .answers {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .answer {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            border: 3px solid #4a90e2;
+            padding: 18px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 1em;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .answer::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(255, 255, 255, 0.1), transparent);
+            transform: rotate(45deg);
+            transition: all 0.5s;
+        }
+
+        .answer:hover:not(.disabled)::before {
+            left: 100%;
+        }
+
+        .answer:hover:not(.disabled) {
+            background: linear-gradient(135deg, #2a5298 0%, #4a90e2 100%);
+            transform: translateX(10px) scale(1.02);
+            box-shadow: 0 4px 15px rgba(74, 144, 226, 0.5);
+        }
+
+        .answer.selected {
+            background: linear-gradient(135deg, #ff8c00 0%, #ffa500 100%);
+            border-color: #ffd700;
+            animation: answerSelected 0.5s ease-out;
+        }
+
+        @keyframes answerSelected {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .answer.correct {
+            background: linear-gradient(135deg, #00c851 0%, #00e676 100%);
+            border-color: #00ff00;
+            animation: correctAnswer 1s ease-in-out;
+        }
+
+        @keyframes correctAnswer {
+            0% { transform: scale(1) rotate(0deg); }
+            25% { transform: scale(1.1) rotate(-5deg); }
+            50% { transform: scale(1.1) rotate(5deg); }
+            75% { transform: scale(1.1) rotate(-5deg); }
+            100% { transform: scale(1) rotate(0deg); }
+        }
+
+        .answer.wrong {
+            background: linear-gradient(135deg, #cc0000 0%, #ff0000 100%);
+            border-color: #ff0000;
+            animation: wrongAnswer 0.5s ease-in-out;
+        }
+
+        @keyframes wrongAnswer {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-15px); }
+            40% { transform: translateX(15px); }
+            60% { transform: translateX(-10px); }
+            80% { transform: translateX(10px); }
+        }
+
+        .answer.disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .answer.hidden {
+            visibility: hidden;
+        }
+
+        .prize-ladder {
+            background: rgba(0, 0, 0, 0.4);
+            padding: 15px;
+            border-radius: 15px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .prize-ladder h3 {
+            text-align: center;
+            margin-bottom: 12px;
+            color: #ffd700;
+            font-size: 1.1em;
+        }
+
+        .prize-item {
+            padding: 8px;
+            margin: 4px 0;
+            border-radius: 5px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.1);
+            transition: all 0.3s;
+            font-size: 0.95em;
+        }
+
+        .prize-item.current {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #1e3c72;
+            font-weight: bold;
+            transform: scale(1.05);
+            animation: currentPrize 1s ease-in-out infinite;
+        }
+
+        @keyframes currentPrize {
+            0%, 100% { box-shadow: 0 0 10px rgba(255, 215, 0, 0.5); }
+            50% { box-shadow: 0 0 20px rgba(255, 215, 0, 1); }
+        }
+
+        .prize-item.completed {
+            background: rgba(0, 200, 81, 0.3);
+        }
+
+        .prize-item.safe-haven {
+            border: 2px solid #ffd700;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 280px;
+            gap: 20px;
+        }
+
+        .action-buttons {
+            text-align: center;
+            margin-top: 15px;
+        }
+
+        .take-money-btn {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #1e3c72;
+            border: none;
+            padding: 12px 35px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+        }
+
+        .take-money-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 6px 20px rgba(255, 215, 0, 0.6);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+        }
+
+        .modal.active {
+            display: flex;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .modal-content {
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            padding: 35px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 500px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+            animation: modalBounce 0.5s ease-out;
+            margin: 10px;
+        }
+
+        @keyframes modalBounce {
+            0% { transform: scale(0.7); opacity: 0; }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .modal-content h2 {
+            font-size: 2em;
+            margin-bottom: 20px;
+            color: #ffd700;
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        .modal-content p {
+            font-size: 1.3em;
+            margin-bottom: 25px;
+        }
+
+        .modal-btn {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #1e3c72;
+            border: none;
+            padding: 12px 35px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .modal-btn:hover {
+            transform: translateY(-3px) scale(1.05);
+        }
+
+        .audience-poll {
+            display: none;
+            margin-top: 15px;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 12px;
+            border-radius: 10px;
+            animation: fadeIn 0.5s ease-out;
+        }
+
+        .audience-poll.active {
+            display: block;
+        }
+
+        .poll-bar {
+            margin: 8px 0;
+        }
+
+        .poll-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.95em;
+        }
+
+        .poll-bar-fill {
+            background: linear-gradient(135deg, #4a90e2 0%, #7e22ce 100%);
+            height: 22px;
+            border-radius: 5px;
+            transition: width 1s ease-out;
+            display: flex;
+            align-items: center;
+            padding-left: 8px;
+            font-size: 0.9em;
+        }
+
+        .confetti {
+            position: fixed;
+            width: 10px;
+            height: 10px;
+            background: #ffd700;
+            position: absolute;
+            animation: confettiFall 3s linear;
+            z-index: 999;
+        }
+
+        @keyframes confettiFall {
+            to {
+                transform: translateY(100vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        .start-screen {
+            text-align: center;
+            padding: 40px 30px;
+            background: rgba(0, 0, 0, 0.5);
+            border-radius: 20px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+            animation: fadeIn 1s ease-out;
+            border: 3px solid rgba(255, 215, 0, 0.3);
+        }
+
+        .start-screen h1 {
+            font-size: 2.5em;
+            margin-bottom: 15px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+            animation: glow 2s ease-in-out infinite alternate;
+        }
+
+        .start-screen .subtitle {
+            font-size: 1em;
+            margin-bottom: 30px;
+            line-height: 1.6;
+            opacity: 0.9;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 1.2em;
+            margin-bottom: 10px;
+            color: #ffd700;
+            font-weight: bold;
+        }
+
+        .form-group input {
+            width: 100%;
+            max-width: 400px;
+            padding: 15px;
+            font-size: 1.1em;
+            border: 3px solid #4a90e2;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            color: #1e3c72;
+            text-align: center;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus {
+            outline: none;
+            border-color: #ffd700;
+            box-shadow: 0 0 20px rgba(255, 215, 0, 0.5);
+            transform: scale(1.05);
+        }
+
+        .gender-selection {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+
+        .gender-option {
+            background: rgba(255, 255, 255, 0.1);
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 15px;
+            padding: 20px 30px;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            min-width: 150px;
+        }
+
+        .gender-option:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-5px) scale(1.05);
+        }
+
+        .gender-option.selected {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            border-color: #ffd700;
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.6);
+            transform: scale(1.1);
+        }
+
+        .gender-option .gender-icon {
+            font-size: 4em;
+        }
+
+        .gender-option .gender-label {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: white;
+        }
+
+        .gender-option.selected .gender-label {
+            color: #1e3c72;
+        }
+
+        .start-btn {
+            background: linear-gradient(135deg, #ffd700 0%, #ffed4e 100%);
+            color: #1e3c72;
+            border: none;
+            padding: 18px 50px;
+            border-radius: 15px;
+            font-size: 1.3em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            box-shadow: 0 4px 15px rgba(255, 215, 0, 0.4);
+            margin-top: 20px;
+        }
+
+        .start-btn:hover:not(:disabled) {
+            transform: translateY(-5px) scale(1.05);
+            box-shadow: 0 8px 25px rgba(255, 215, 0, 0.6);
+        }
+
+        .start-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .game-screen {
+            display: none;
+        }
+
+        .game-screen.active {
+            display: block;
+        }
+
+        .sparkle {
+            position: absolute;
+            width: 20px;
+            height: 20px;
+            background: radial-gradient(circle, #fff 0%, transparent 70%);
+            border-radius: 50%;
+            pointer-events: none;
+            animation: sparkleAnim 1s ease-out forwards;
+        }
+
+        @keyframes sparkleAnim {
+            0% {
+                opacity: 1;
+                transform: scale(0) rotate(0deg);
+            }
+            100% {
+                opacity: 0;
+                transform: scale(1.5) rotate(180deg);
+            }
+        }
+
+        @media (max-width: 1024px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+
+            .prize-ladder {
+                max-height: 400px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            body {
+                padding: 5px;
+            }
+
+            .header h1 {
+                font-size: 1.5em;
+            }
+
+            .answers {
+                grid-template-columns: 1fr;
+            }
+
+            .game-info {
+                flex-direction: column;
+                gap: 8px;
+            }
+
+            .current-prize,
+            .timer-container {
+                font-size: 1em;
+                padding: 10px 20px;
+            }
+
+            .question-number,
+            .player-info {
+                font-size: 0.9em;
+                padding: 8px 12px;
+            }
+
+            .lifelines {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .lifeline-btn {
+                flex: 1;
+                min-width: 70px;
+                padding: 8px 12px;
+                font-size: 0.85em;
+            }
+
+            .characters-container {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .character {
+                min-width: 100%;
+            }
+
+            .avatar {
+                width: 60px;
+                height: 60px;
+                font-size: 2.5em;
+            }
+
+            .speech {
+                padding: 12px;
+            }
+
+            .speech h3 {
+                font-size: 1em;
+            }
+
+            .speech p {
+                font-size: 0.9em;
+            }
+
+            .emoji-panel {
+                gap: 6px;
+            }
+
+            .emoji-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 1.3em;
+            }
+
+            .question-container {
+                padding: 15px;
+            }
+
+            .question {
+                font-size: 1.1em;
+                margin-bottom: 20px;
+            }
+
+            .answer {
+                padding: 15px;
+                font-size: 0.95em;
+            }
+
+            .start-screen {
+                padding: 30px 20px;
+            }
+
+            .start-screen h1 {
+                font-size: 1.8em;
+            }
+
+            .start-screen .subtitle {
+                font-size: 0.9em;
+            }
+
+            .gender-selection {
+                gap: 15px;
+            }
+
+            .gender-option {
+                min-width: 120px;
+                padding: 15px 20px;
+            }
+
+            .gender-option .gender-icon {
+                font-size: 3em;
+            }
+
+            .gender-option .gender-label {
+                font-size: 1em;
+            }
+
+            .start-btn {
+                padding: 15px 40px;
+                font-size: 1.1em;
+            }
+
+            .modal-content {
+                padding: 25px;
+                margin: 15px;
+            }
+
+            .modal-content h2 {
+                font-size: 1.6em;
+            }
+
+            .modal-content p {
+                font-size: 1.1em;
+            }
+
+            .prize-item {
+                font-size: 0.85em;
+                padding: 6px;
+            }
+
+            .prize-ladder h3 {
+                font-size: 1em;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.2em;
+            }
+
+            .current-prize {
+                font-size: 0.9em;
+            }
+
+            .question {
+                font-size: 1em;
+            }
+
+            .answer {
+                font-size: 0.9em;
+                padding: 12px;
+            }
+
+            .form-group input {
+                font-size: 1em;
+                padding: 12px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="start-screen" id="startScreen">
+            <h1>🎯 Kim Milyoner Olmak İster? 🎯</h1>
+            <div class="subtitle">
+                Hoş geldiniz! 15 soruya doğru cevap verin, 1 milyon TL kazanın! 💰✨
+            </div>
+
+            <div class="form-group">
+                <label>✏️ Adınızı Yazın</label>
+                <input type="text" id="playerName" placeholder="Adınızı buraya yazın..." maxlength="20">
+            </div>
+
+            <div class="form-group">
+                <label>👤 Avatarınızı Seçin</label>
+                <div class="gender-selection">
+                    <div class="gender-option" data-gender="male" onclick="selectGender('male')">
+                        <div class="gender-icon">👨</div>
+                        <div class="gender-label">Erkek</div>
+                    </div>
+                    <div class="gender-option" data-gender="female" onclick="selectGender('female')">
+                        <div class="gender-icon">👩</div>
+                        <div class="gender-label">Kadın</div>
+                    </div>
+                </div>
+            </div>
+
+            <button class="start-btn" id="startGameBtn" onclick="startGame()" disabled>
+                Oyuna Başla! 🚀
+            </button>
+
+            <div class="subtitle" style="margin-top: 20px; font-size: 0.9em;">
+                🎮 3 joker: 50:50, Seyirci, Telefon<br>
+                ⏱️ İlk 5 soruda 30 saniye süre<br>
+                🛡️ Güvenli limanlar: 5. soru (5.000 TL) - 10. soru (150.000 TL)
+            </div>
+        </div>
+
+        <div class="game-screen" id="gameScreen">
+            <div class="header">
+                <h1>💰 Kim Milyoner Olmak İster? 💰</h1>
+            </div>
+
+            <div class="game-info">
+                <div class="player-info">
+                    <div class="player-avatar" id="playerAvatar">👨</div>
+                    <div class="player-name" id="displayName">Yarışmacı</div>
+                </div>
+                <div class="question-number" id="questionNumber">Soru: 1/15</div>
+                <div class="timer-container" id="timerContainer">
+                    ⏱️ <span id="timer">30</span>s
+                </div>
+                <div class="current-prize" id="currentPrize">Kazanç: 0 TL</div>
+                <div class="lifelines">
+                    <button class="lifeline-btn" id="fiftyFifty" onclick="useFiftyFifty()">50:50</button>
+                    <button class="lifeline-btn" id="askAudience" onclick="askAudience()">👥 Seyirci</button>
+                    <button class="lifeline-btn" id="phoneCall" onclick="phoneCall()">📞 Telefon</button>
+                </div>
+            </div>
+
+            <div class="characters-container">
+                <div class="character">
+                    <div class="avatar">👩‍💼</div>
+                    <div class="speech" id="hostSpeech">
+                        <h3>Sunucu Ayşe</h3>
+                        <p>Hazırsan başlayalım! ✨</p>
+                    </div>
+                </div>
+                <div class="character">
+                    <div class="avatar contestant" id="contestantAvatar">👨</div>
+                    <div class="speech" id="contestantSpeech">
+                        <h3 id="contestantNameDisplay">Yarışmacı</h3>
+                        <p>Heyecanlıyım, başlayalım! 🌟</p>
+                        <div class="emoji-panel">
+                            <button class="emoji-btn" onclick="sendEmoji('😊')" title="Mutluyum">😊</button>
+                            <button class="emoji-btn" onclick="sendEmoji('😰')" title="Endişeliyim">😰</button>
+                            <button class="emoji-btn" onclick="sendEmoji('🤔')" title="Düşünüyorum">🤔</button>
+                            <button class="emoji-btn" onclick="sendEmoji('😢')" title="Üzgünüm">😢</button>
+                            <button class="emoji-btn" onclick="sendEmoji('🎉')" title="Sevinçliyim">🎉</button>
+                            <button class="emoji-btn" onclick="sendEmoji('💪')" title="Güçlüyüm">💪</button>
+                            <button class="emoji-btn" onclick="sendEmoji('🙏')" title="Lütfen">🙏</button>
+                            <button class="emoji-btn" onclick="sendEmoji('❤️')" title="Seviyorum">❤️</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="main-content">
+                <div>
+                    <div class="question-container">
+                        <div class="question" id="question"></div>
+                        <div class="audience-poll" id="audiencePoll"></div>
+                        <div class="answers" id="answers"></div>
+                    </div>
+                    <div class="action-buttons">
+                        <button class="take-money-btn" id="takeMoney" onclick="takeMoney()">Parayı Al</button>
+                    </div>
+                </div>
+
+                <div class="prize-ladder" id="prizeLadder"></div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal" id="endModal">
+        <div class="modal-content">
+            <h2 id="endTitle"></h2>
+            <p id="endMessage"></p>
+            <button class="modal-btn" onclick="location.reload()">Yeniden Oyna</button>
+        </div>
+    </div>
+
+    <script>
+        const questions = [
+            {
+                question: "Türkiye'nin başkenti neresidir?",
+                answers: ["A: İstanbul", "B: Ankara", "C: İzmir", "D: Bursa"],
+                correct: 1
+            },
+            {
+                question: "Bir yılda kaç ay vardır?",
+                answers: ["A: 10", "B: 11", "C: 12", "D: 13"],
+                correct: 2
+            },
+            {
+                question: "Hangi gezegen Güneş'e en yakındır?",
+                answers: ["A: Venüs", "B: Mars", "C: Merkür", "D: Dünya"],
+                correct: 2
+            },
+            {
+                question: "Türkiye hangi kıtada yer alır?",
+                answers: ["A: Sadece Avrupa", "B: Sadece Asya", "C: Asya ve Avrupa", "D: Afrika"],
+                correct: 2
+            },
+            {
+                question: "İnternetin mucidi kimdir?",
+                answers: ["A: Bill Gates", "B: Steve Jobs", "C: Tim Berners-Lee", "D: Mark Zuckerberg"],
+                correct: 2
+            },
+            {
+                question: "Hangi element 'Au' sembolü ile gösterilir?",
+                answers: ["A: Gümüş", "B: Altın", "C: Alüminyum", "D: Argon"],
+                correct: 1
+            },
+            {
+                question: "Mona Lisa'yı kim yapmıştır?",
+                answers: ["A: Michelangelo", "B: Raphael", "C: Leonardo da Vinci", "D: Donatello"],
+                correct: 2
+            },
+            {
+                question: "Dünya'nın en büyük okyanusu hangisidir?",
+                answers: ["A: Atlas", "B: Hint", "C: Kuzey Buz", "D: Pasifik"],
+                correct: 3
+            },
+            {
+                question: "Shakespeare'in yazmadığı eser?",
+                answers: ["A: Hamlet", "B: Romeo ve Juliet", "C: Don Kişot", "D: Macbeth"],
+                correct: 2
+            },
+            {
+                question: "Işık hızı yaklaşık kaç km/s?",
+                answers: ["A: 100.000", "B: 200.000", "C: 300.000", "D: 400.000"],
+                correct: 2
+            },
+            {
+                question: "DNA'nın yapısını kim keşfetti?",
+                answers: ["A: Einstein", "B: Watson & Crick", "C: Darwin", "D: Newton"],
+                correct: 1
+            },
+            {
+                question: "Everest hangi sıradağdadır?",
+                answers: ["A: Alpler", "B: Himalayalar", "C: And Dağları", "D: Rocky Dağları"],
+                correct: 1
+            },
+            {
+                question: "İlk bilgisayar programcısı?",
+                answers: ["A: Ada Lovelace", "B: Alan Turing", "C: Grace Hopper", "D: Charles Babbage"],
+                correct: 0
+            },
+            {
+                question: "Kuantum fiziğinin kurucusu?",
+                answers: ["A: Einstein", "B: Bohr", "C: Max Planck", "D: Heisenberg"],
+                correct: 2
+            },
+            {
+                question: "En eski uygarlık?",
+                answers: ["A: Mısır", "B: Sümer", "C: Maya", "D: Roma"],
+                correct: 1
+            }
+        ];
+
+        const prizes = [
+            { amount: 1000, safe: false },
+            { amount: 2000, safe: false },
+            { amount: 3000, safe: false },
+            { amount: 4000, safe: false },
+            { amount: 5000, safe: true },
+            { amount: 10000, safe: false },
+            { amount: 25000, safe: false },
+            { amount: 50000, safe: false },
+            { amount: 100000, safe: false },
+            { amount: 150000, safe: true },
+            { amount: 250000, safe: false },
+            { amount: 500000, safe: false },
+            { amount: 750000, safe: false },
+            { amount: 900000, safe: false },
+            { amount: 1000000, safe: false }
+        ];
+
+        const emojiResponses = {
+            '😊': ['Harika bir enerji! Devam et! ✨', 'Güzel bir yaklaşım! 😊', 'Moralinin yerinde olması çok güzel! 💫'],
+            '😰': ['Sakin ol, sen yaparsın! 💪', 'Endişelenme, yanındayım! 🤗', 'Rahat ol, düşünerek karar ver! 🌟'],
+            '🤔': ['İyi düşün, acelesi yok! 🧠', 'Mantıklı yaklaşıyorsun! 👍', 'Dikkatli düşünmen çok doğru! ✨'],
+            '😢': ['Üzülme, hala şansın var! 💝', 'Moralini bozma, devam et! 🌈', 'Her şey yoluna girecek! 🌟'],
+            '🎉': ['Evet! İşte bu enerji! 🎊', 'Sevinmen güzel! Devam! ✨', 'Harika! Bu heyecanı koru! 🌟'],
+            '💪': ['İşte bu güç! Kazanacaksın! 🏆', 'Süper! Bu özgüven çok güzel! ⭐', 'Evet! Sen yaparsın! 🔥'],
+            '🙏': ['Umarım en iyisi olur! 🍀', 'İnşallah başarılı olursun! ✨', 'Umutlu olmak güzel! 🌟'],
+            '❤️': ['Ben de seni seviyorum! 💕', 'Çok tatlısın! 🥰', 'Ne güzel! ❤️✨']
+        };
+
+        const hostMessages = {
+            welcome: [
+                "Yeni soru geliyor! Hazır mısın?",
+                "Dikkatli düşün, acelesi yok!",
+                "Bu çok önemli, bol şans!"
+            ],
+            correct: [
+                "Doğru cevap! Harikasın! 🎉",
+                "Bravo! Devam et! ✨",
+                "Süpersin! İlerle! 🌟"
+            ],
+            wrong: [
+                "Üzgünüm, yanlış cevap...",
+                "Maalesef doğru değil...",
+                "Bu sefer olmadı..."
+            ],
+            milestone: [
+                "Güvenli limana ulaştın! 🎯",
+                "Tebrikler, bu garantide! 💰",
+                "Artık bunu kazandın! 🏆"
+            ]
+        };
+
+        let playerName = '';
+        let playerGender = '';
+        let playerAvatar = '👨';
+        let currentQuestion = 0;
+        let answersEnabled = false;
+        let gameActive = false;
+        let lifelines = {
+            fiftyFifty: true,
+            audience: true,
+            phone: true
+        };
+        let timerInterval = null;
+        let timeLeft = 30;
+
+        document.getElementById('playerName').addEventListener('input', checkStartButton);
+
+        function selectGender(gender) {
+            playerGender = gender;
+            document.querySelectorAll('.gender-option').forEach(opt => {
+                opt.classList.remove('selected');
+            });
+            document.querySelector(`[data-gender="${gender}"]`).classList.add('selected');
+            
+            playerAvatar = gender === 'male' ? '👨' : '👩';
+            checkStartButton();
+        }
+
+        function checkStartButton() {
+            const nameInput = document.getElementById('playerName').value.trim();
+            const hasValidName = nameInput.length >= 2 && /[a-zA-ZğüşıöçĞÜŞİÖÇ]/.test(nameInput);
+            const btn = document.getElementById('startGameBtn');
+            btn.disabled = !(hasValidName && playerGender);
+        }
+
+        function startGame() {
+            playerName = document.getElementById('playerName').value.trim();
+            if (!playerName || !playerGender) return;
+
+            document.getElementById('startScreen').style.display = 'none';
+            document.getElementById('gameScreen').classList.add('active');
+            
+            document.getElementById('displayName').textContent = playerName;
+            document.getElementById('playerAvatar').textContent = playerAvatar;
+            document.getElementById('contestantAvatar').textContent = playerAvatar;
+            document.getElementById('contestantNameDisplay').textContent = playerName;
+            
+            gameActive = true;
+            currentQuestion = 0;
+            lifelines = { fiftyFifty: true, audience: true, phone: true };
+            
+            document.getElementById('fiftyFifty').disabled = false;
+            document.getElementById('askAudience').disabled = false;
+            document.getElementById('phoneCall').disabled = false;
+            
+            updateHost(`Hoş geldin ${playerName}! Başlayalım! 🎉`);
+            updateContestant("Heyecanlıyım! 💕");
+            
+            updatePrizeLadder();
+            loadQuestion();
+        }
+
+        function sendEmoji(emoji) {
+            if (!gameActive) return;
+            
+            updateContestant(emoji);
+            
+            const responses = emojiResponses[emoji] || ['Anlıyorum! 😊'];
+            const response = responses[Math.floor(Math.random() * responses.length)];
+            
+            setTimeout(() => {
+                updateHost(response);
+            }, 500);
+        }
+
+        function updatePrizeLadder() {
+            const ladder = document.getElementById('prizeLadder');
+            ladder.innerHTML = '<h3>📊 Ödüller</h3>';
+            
+            for (let i = prizes.length - 1; i >= 0; i--) {
+                const item = document.createElement('div');
+                item.className = 'prize-item';
+                
+                if (i === currentQuestion) {
+                    item.classList.add('current');
+                } else if (i < currentQuestion) {
+                    item.classList.add('completed');
+                }
+                
+                if (prizes[i].safe) {
+                    item.classList.add('safe-haven');
+                }
+                
+                item.innerHTML = `
+                    <span>${i + 1}.</span>
+                    <span>${prizes[i].amount.toLocaleString('tr-TR')} TL ${prizes[i].safe ? '🛡️' : ''}</span>
+                `;
+                
+                ladder.appendChild(item);
+            }
+        }
+
+        function updateHost(message) {
+            const speech = document.getElementById('hostSpeech');
+            speech.innerHTML = `<h3>Sunucu Ayşe 👩‍💼</h3><p>${message}</p>`;
+        }
+
+        function updateContestant(message) {
+            const speech = document.getElementById('contestantSpeech');
+            speech.innerHTML = `
+                <h3>${playerName} ${playerAvatar}</h3>
+                <p>${message}</p>
+                <div class="emoji-panel">
+                    <button class="emoji-btn" onclick="sendEmoji('😊')" title="Mutluyum">😊</button>
+                    <button class="emoji-btn" onclick="sendEmoji('😰')" title="Endişeliyim">😰</button>
+                    <button class="emoji-btn" onclick="sendEmoji('🤔')" title="Düşünüyorum">🤔</button>
+                    <button class="emoji-btn" onclick="sendEmoji('😢')" title="Üzgünüm">😢</button>
+                    <button class="emoji-btn" onclick="sendEmoji('🎉')" title="Sevinçliyim">🎉</button>
+                    <button class="emoji-btn" onclick="sendEmoji('💪')" title="Güçlüyüm">💪</button>
+                    <button class="emoji-btn" onclick="sendEmoji('🙏')" title="Lütfen">🙏</button>
+                    <button class="emoji-btn" onclick="sendEmoji('❤️')" title="Seviyorum">❤️</button>
+                </div>
+            `;
+        }
+
+        function startTimer() {
+            if (currentQuestion >= 5) return;
+            
+            timeLeft = 30;
+            const timerEl = document.getElementById('timer');
+            const timerContainer = document.getElementById('timerContainer');
+            timerContainer.classList.add('active');
+            timerContainer.classList.remove('warning');
+            
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerEl.textContent = timeLeft;
+                
+                if (timeLeft <= 10) {
+                    timerContainer.classList.add('warning');
+                }
+                
+                if (timeLeft <= 0) {
+                    stopTimer();
+                    updateHost("Süre doldu! Maalesef...");
+                    updateContestant("Ah hayır, süre bitti! 😢");
+                    setTimeout(() => endGame(false), 2000);
+                }
+            }, 1000);
+        }
+
+        function stopTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+            document.getElementById('timerContainer').classList.remove('active');
+        }
+
+        function pauseTimer() {
+            if (timerInterval) {
+                clearInterval(timerInterval);
+                timerInterval = null;
+            }
+        }
+
+        function resumeTimer() {
+            if (currentQuestion < 5 && timeLeft > 0) {
+                startTimer();
+            }
+        }
+
+        function loadQuestion() {
+            const questionEl = document.getElementById('question');
+            questionEl.innerHTML = '<div class="loading-question">Soru yükleniyor...</div>';
+            
+            updateContestant("Hmm... Bakalım ne gelecek... 🤔");
+            
+            setTimeout(() => {
+                answersEnabled = true;
+                const q = questions[currentQuestion];
+                
+                document.getElementById('questionNumber').textContent = `Soru: ${currentQuestion + 1}/15`;
+                document.getElementById('currentPrize').textContent = 
+                    `Kazanç: ${currentQuestion > 0 ? prizes[currentQuestion - 1].amount.toLocaleString('tr-TR') : '0'} TL`;
+                
+                questionEl.textContent = q.question;
+                
+                const answersContainer = document.getElementById('answers');
+                answersContainer.innerHTML = '';
+                
+                q.answers.forEach((answer, index) => {
+                    const answerDiv = document.createElement('div');
+                    answerDiv.className = 'answer';
+                    answerDiv.textContent = answer;
+                    answerDiv.onclick = (e) => selectAnswer(index, e);
+                    answerDiv.style.animation = `slideIn 0.5s ease-out ${index * 0.1}s both`;
+                    answersContainer.appendChild(answerDiv);
+                });
+
+                document.getElementById('audiencePoll').classList.remove('active');
+                updatePrizeLadder();
+                updateTakeMoneyButton();
+                
+                if (currentQuestion === 0 || currentQuestion === 5 || currentQuestion === 10) {
+                    updateHost(hostMessages.welcome[Math.floor(Math.random() * hostMessages.welcome.length)]);
+                }
+                
+                startTimer();
+            }, 1500);
+        }
+
+        function createSparkles(x, y) {
+            for (let i = 0; i < 5; i++) {
+                const sparkle = document.createElement('div');
+                sparkle.className = 'sparkle';
+                sparkle.style.left = x + (Math.random() - 0.5) * 100 + 'px';
+                sparkle.style.top = y + (Math.random() - 0.5) * 100 + 'px';
+                document.body.appendChild(sparkle);
+                setTimeout(() => sparkle.remove(), 1000);
+            }
+        }
+
+        function createConfetti() {
+            for (let i = 0; i < 50; i++) {
+                setTimeout(() => {
+                    const confetti = document.createElement('div');
+                    confetti.className = 'confetti';
+                    confetti.style.left = Math.random() * window.innerWidth + 'px';
+                    confetti.style.top = '-10px';
+                    confetti.style.background = ['#ffd700', '#ff6b6b', '#4a90e2', '#00c851', '#7e22ce'][Math.floor(Math.random() * 5)];
+                    document.body.appendChild(confetti);
+                    setTimeout(() => confetti.remove(), 3000);
+                }, i * 30);
+            }
+        }
+
+        function selectAnswer(index, event) {
+            if (!answersEnabled) return;
+            
+            stopTimer();
+            answersEnabled = false;
+            const answers = document.querySelectorAll('.answer');
+            const q = questions[currentQuestion];
+            
+            answers.forEach(a => a.classList.add('disabled'));
+            answers[index].classList.add('selected');
+            
+            if (event && event.clientX !== undefined && event.clientY !== undefined) {
+                createSparkles(event.clientX, event.clientY);
+            }
+            
+            updateContestant("Umarım doğrudur! 🤞");
+            
+            setTimeout(() => {
+                if (index === q.correct) {
+                    answers[index].classList.remove('selected');
+                    answers[index].classList.add('correct');
+                    
+                    const message = hostMessages.correct[Math.floor(Math.random() * hostMessages.correct.length)];
+                    updateHost(message);
+                    updateContestant("EVET! Doğru bildi! 🎉😊");
+                    
+                    if (prizes[currentQuestion].safe) {
+                        setTimeout(() => {
+                            updateHost(hostMessages.milestone[Math.floor(Math.random() * hostMessages.milestone.length)]);
+                            updateContestant("Güvenli liman! Harika! 🛡️💕");
+                        }, 1500);
+                    }
+                    
+                    setTimeout(() => {
+                        currentQuestion++;
+                        if (currentQuestion >= questions.length) {
+                            createConfetti();
+                            setTimeout(() => endGame(true), 1000);
+                        } else {
+                            loadQuestion();
+                        }
+                    }, 3000);
+                } else {
+                    answers[index].classList.add('wrong');
+                    answers[q.correct].classList.add('correct');
+                    
+                    const message = hostMessages.wrong[Math.floor(Math.random() * hostMessages.wrong.length)];
+                    updateHost(message);
+                    updateContestant("Ah hayır... 😢💔");
+                    
+                    setTimeout(() => {
+                        endGame(false);
+                    }, 3000);
+                }
+            }, 1000);
+        }
+
+        function useFiftyFifty() {
+            if (!lifelines.fiftyFifty || !answersEnabled) return;
+            
+            pauseTimer();
+            lifelines.fiftyFifty = false;
+            document.getElementById('fiftyFifty').disabled = true;
+            
+            updateHost("50:50 kullanıldı! İki şık eleniyor...");
+            updateContestant("İyi fikir! Şansım artsın! 😊");
+            
+            const q = questions[currentQuestion];
+            const answers = document.querySelectorAll('.answer');
+            const incorrectIndices = [];
+            
+            answers.forEach((answer, index) => {
+                if (index !== q.correct) {
+                    incorrectIndices.push(index);
+                }
+            });
+            
+            const toHide = [];
+            while (toHide.length < 2) {
+                const randomIndex = incorrectIndices[Math.floor(Math.random() * incorrectIndices.length)];
+                if (!toHide.includes(randomIndex)) {
+                    toHide.push(randomIndex);
+                }
+            }
+            
+            setTimeout(() => {
+                toHide.forEach(index => {
+                    answers[index].classList.add('hidden');
+                });
+                resumeTimer();
+            }, 1000);
+        }
+
+        function askAudience() {
+            if (!lifelines.audience || !answersEnabled) return;
+            
+            pauseTimer();
+            lifelines.audience = false;
+            document.getElementById('askAudience').disabled = true;
+            
+            updateHost("Seyirciye soralım!");
+            updateContestant("Bakalım ne diyorlar... 🤔");
+            
+            const q = questions[currentQuestion];
+            const poll = document.getElementById('audiencePoll');
+            poll.innerHTML = '<h4>📊 Seyirci:</h4>';
+            
+            const percentages = [0, 0, 0, 0];
+            percentages[q.correct] = 45 + Math.random() * 30;
+            
+            let remaining = 100 - percentages[q.correct];
+            for (let i = 0; i < 4; i++) {
+                if (i !== q.correct) {
+                    if (remaining > 0) {
+                        percentages[i] = Math.random() * remaining;
+                        remaining -= percentages[i];
+                    }
+                }
+            }
+            
+            const total = percentages.reduce((a, b) => a + b, 0);
+            percentages.forEach((p, i) => percentages[i] = (p / total) * 100);
+            
+            q.answers.forEach((answer, index) => {
+                const barDiv = document.createElement('div');
+                barDiv.className = 'poll-bar';
+                barDiv.innerHTML = `
+                    <div class="poll-label">
+                        <span>${answer.split(':')[0]}</span>
+                        <span>${Math.round(percentages[index])}%</span>
+                    </div>
+                    <div class="poll-bar-fill" style="width: 0%"></div>
+                `;
+                poll.appendChild(barDiv);
+                
+                setTimeout(() => {
+                    barDiv.querySelector('.poll-bar-fill').style.width = percentages[index] + '%';
+                    if (index === q.answers.length - 1) {
+                        setTimeout(() => resumeTimer(), 1000);
+                    }
+                }, 100 + index * 200);
+            });
+            
+            poll.classList.add('active');
+        }
+
+        function phoneCall() {
+            if (!lifelines.phone || !answersEnabled) return;
+            
+            pauseTimer();
+            lifelines.phone = false;
+            document.getElementById('phoneCall').disabled = true;
+            
+            const q = questions[currentQuestion];
+            const messages = [
+                `Bence ${q.answers[q.correct].split(':')[0]} şıkkı, eminim!`,
+                `${q.answers[q.correct].split(':')[0]} olmalı.`,
+                `Cevap ${q.answers[q.correct].split(':')[0]} şıkkı!`
+            ];
+            
+            if (Math.random() > 0.15) {
+                updateHost("📞 " + messages[Math.floor(Math.random() * messages.length)]);
+                updateContestant("Çok teşekkürler! 😊🙏");
+            } else {
+                const wrongAnswer = Math.floor(Math.random() * 4);
+                updateHost("📞 Bence " + q.answers[wrongAnswer].split(':')[0] + " ama emin değilim...");
+                updateContestant("Hmm, pek emin değil... 🤔");
+            }
+            
+            setTimeout(() => resumeTimer(), 2000);
+        }
+
+        function takeMoney() {
+            if (currentQuestion === 0) {
+                updateHost("Henüz kazancın yok!");
+                updateContestant("Doğru, devam edelim! 😅");
+                return;
+            }
+            
+            stopTimer();
+            const winnings = prizes[currentQuestion - 1].amount;
+            updateHost(`Parayı aldın ${playerName}! ${winnings.toLocaleString('tr-TR')} TL! 🎉`);
+            updateContestant("Yeterli bana! Teşekkürler! 💕😊");
+            setTimeout(() => {
+                showEndModal('Parayı Aldınız! 💰', `Tebrikler ${playerName}!<br>${winnings.toLocaleString('tr-TR')} TL kazandınız!`);
+            }, 2000);
+        }
+
+        function updateTakeMoneyButton() {
+            const btn = document.getElementById('takeMoney');
+            btn.style.display = currentQuestion === 0 ? 'none' : 'block';
+        }
+
+        function endGame(won) {
+            stopTimer();
+            gameActive = false;
+            
+            if (won) {
+                createConfetti();
+                updateHost(`${playerName.toUpperCase()} MİLYONER OLDU! 🎉🎊`);
+                updateContestant("YAŞASIN! BAŞARDIM! 🎊💕✨");
+                setTimeout(() => {
+                    showEndModal('🎉 TEBRİKLER! 🎉', `${playerName}, 1.000.000 TL KAZANDINIZ!<br>Milyoner oldunuz! 🏆`);
+                }, 2000);
+            } else {
+                let winnings = 0;
+                for (let i = currentQuestion - 1; i >= 0; i--) {
+                    if (prizes[i].safe) {
+                        winnings = prizes[i].amount;
+                        break;
+                    }
+                }
+                
+                setTimeout(() => {
+                    const message = winnings > 0 
+                        ? `Yanlış cevap!<br>Güvenli limandan ${winnings.toLocaleString('tr-TR')} TL kazandınız.`
+                        : 'Yanlış cevap!<br>Kazanç yok.';
+                    
+                    showEndModal('Oyun Bitti 😢', message);
+                }, 500);
+            }
+        }
+
+        function showEndModal(title, message) {
+            document.getElementById('endTitle').textContent = title;
+            document.getElementById('endMessage').innerHTML = message;
+            document.getElementById('endModal').classList.add('active');
+        }
+    </script>
+</body>
+</html>
